@@ -244,15 +244,13 @@ footer {
     <!-- PILIHAN RASIO DAN JEPRET -->
     <div class="tombol">
 
-  <select id="ukuran" onchange="ubahUkuran()">
+<select id="ukuran" onchange="ubahUkuran()">
   <option value="16:9" selected>Ukuran 16:9</option>
-  <option value="16:19">Ukuran 16:19</option>
   <option value="1:1">Ukuran 1:1</option>
   <option value="3:4">Ukuran 3:4</option>
   <option value="4:3">Ukuran 4:3</option>
   <option value="9:16">Ukuran 9:16</option>
 </select>
-
       <button
         id="jepret"
         onclick="jepretFoto()"
@@ -301,6 +299,31 @@ let namaFileFoto = "";
 
 async function mulaiKamera() {
 
+  // JIKA KAMERA SEDANG AKTIF, MATIKAN
+  if (stream) {
+
+    stream.getTracks().forEach(track => track.stop());
+
+    stream = null;
+    video.srcObject = null;
+
+    video.style.display = "block";
+    gambar.style.display = "none";
+
+    tombolJepret.disabled = true;
+    tombolJepret.textContent = "📸 JEPRET FOTO";
+
+    tombolMulai.textContent = "AKTIFKAN KAMERA";
+
+    document.getElementById("status").textContent =
+      "Kamera telah dimatikan";
+
+    document.getElementById("namaFoto").style.display = "none";
+
+    return;
+  }
+
+  // JIKA KAMERA BELUM AKTIF, NYALAKAN
   try {
 
     if (!navigator.mediaDevices ||
@@ -314,10 +337,6 @@ async function mulaiKamera() {
     document.getElementById("status").textContent =
       "Sedang mengaktifkan kamera...";
 
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
-
     stream = await navigator.mediaDevices.getUserMedia({
 
       video: {
@@ -327,7 +346,6 @@ async function mulaiKamera() {
       },
 
       audio: false
-
     });
 
     video.srcObject = stream;
@@ -342,20 +360,24 @@ async function mulaiKamera() {
     tombolJepret.disabled = false;
     tombolJepret.textContent = "📸 JEPRET FOTO";
 
-    tombolMulai.textContent = "KAMERA AKTIF";
+    tombolMulai.textContent = "MATIKAN KAMERA";
 
     document.getElementById("status").textContent =
       "Kamera aktif — siap mengambil foto";
 
-    document.getElementById("namaFoto").style.display =
-      "none";
+    document.getElementById("namaFoto").style.display = "none";
 
   } catch (error) {
 
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+
+    tombolMulai.textContent = "AKTIFKAN KAMERA";
+
     document.getElementById("status").textContent =
       "Kamera gagal diaktifkan: " + error.message;
-
-    tombolMulai.textContent = "COBA AKTIFKAN KAMERA";
 
   } finally {
 
@@ -364,8 +386,6 @@ async function mulaiKamera() {
   }
 
 }
-
-
 // ==================================
 // MENGUBAH UKURAN FOTO
 // ==================================
