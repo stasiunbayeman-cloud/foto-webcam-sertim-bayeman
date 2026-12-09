@@ -392,14 +392,17 @@ async function mulaiKamera() {
 
 function ubahUkuran() {
 
-  const ukuran =
-    document.getElementById("ukuran").value;
+  const pilihan = document.getElementById("ukuran");
 
-  const [lebar, tinggi] =
-    ukuran.split(":").map(Number);
+  const ukuran = pilihan.value;
+
+  const [lebar, tinggi] = ukuran.split(":").map(Number);
 
   document.getElementById("preview").style.aspectRatio =
     `${lebar} / ${tinggi}`;
+
+  // SIMPAN UKURAN TERAKHIR
+  localStorage.setItem("ukuranTerakhir", ukuran);
 
 }
 
@@ -600,9 +603,18 @@ window.addEventListener("pagehide", () => {
 });
 
 
-// ==================================
 // PENGATURAN AWAL
-// ==================================
+
+const ukuranTerakhir = localStorage.getItem("ukuranTerakhir");
+
+const pilihanUkuran = document.getElementById("ukuran");
+
+if (ukuranTerakhir &&
+    [...pilihanUkuran.options].some(o => o.value === ukuranTerakhir)) {
+
+  pilihanUkuran.value = ukuranTerakhir;
+
+}
 
 ubahUkuran();
 
