@@ -8,7 +8,6 @@
 <title>Foto Webcam IMO Stasiun Bayeman</title>
 
 <style>
-
 * {
   box-sizing: border-box;
 }
@@ -20,10 +19,11 @@ body {
   color: #1e293b;
 }
 
+/* HEADER */
 header {
   background: linear-gradient(135deg, #111827, #263344);
   color: white;
-  padding: 28px 15px;
+  padding: 27px 15px;
   text-align: center;
   border-bottom: 5px solid #f97316;
   box-shadow: 0 5px 20px #0002;
@@ -44,13 +44,15 @@ header h2 {
   letter-spacing: 1px;
 }
 
+/* CONTAINER */
 .container {
   width: 100%;
   max-width: 850px;
-  margin: 30px auto;
+  margin: 28px auto;
   padding: 0 18px;
 }
 
+/* PANEL KAMERA */
 .kamera {
   background: white;
   padding: 18px;
@@ -59,16 +61,34 @@ header h2 {
   border: 1px solid #e2e8f0;
 }
 
+/* AREA PREVIEW */
+.preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 19;
+  overflow: hidden;
+  background: #111827;
+  border-radius: 14px;
+}
+
 #video {
   display: block;
   width: 100%;
-  aspect-ratio: 1 / 1;
+  height: 100%;
   object-fit: cover;
-  background: #111827;
-  border-radius: 14px;
-  border: 3px solid #e2e8f0;
 }
 
+#foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111827;
+  display: none;
+}
+
+/* TOMBOL */
 .tombol {
   display: flex;
   flex-wrap: wrap;
@@ -97,12 +117,14 @@ button:disabled {
   cursor: not-allowed;
 }
 
+/* TOMBOL AKTIFKAN KAMERA */
 #mulai {
   width: 100%;
   background: #1e293b;
   color: white;
 }
 
+/* TOMBOL JEPRET */
 #jepret {
   flex: 1;
   background: linear-gradient(135deg, #f97316, #ea580c);
@@ -110,6 +132,7 @@ button:disabled {
   box-shadow: 0 4px 12px #f9731640;
 }
 
+/* PILIHAN UKURAN */
 #ukuran {
   flex: 1;
   background: #f1f5f9;
@@ -117,48 +140,32 @@ button:disabled {
   border: 1px solid #cbd5e1;
 }
 
+/* STATUS */
 #status {
   text-align: center;
   font-size: 13px;
   font-weight: 600;
   color: #64748b;
   margin: 17px 0 3px;
+  overflow-wrap: anywhere;
 }
 
-#hasil {
+/* NAMA FILE */
+#namaFoto {
   display: none;
-  width: 100%;
-  margin-top: 22px;
-  padding: 20px;
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 20px;
-  box-shadow: 0 8px 30px #0f172a12;
+  text-align: center;
+  margin-top: 12px;
+  padding: 12px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  color: #166534;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
-#hasil h3 {
-  margin-top: 0;
-  font-size: 19px;
-  color: #1e293b;
-}
-
-#foto {
-  display: block;
-  width: 100%;
-  max-height: 650px;
-  object-fit: contain;
-  background: #111827;
-  border-radius: 12px;
-}
-
-#unduh {
-  display: none;
-  width: 100%;
-  background: #16834a;
-  color: white;
-  box-shadow: 0 4px 12px #16834a30;
-}
-
+/* FOOTER */
 footer {
   text-align: center;
   padding: 25px 12px;
@@ -168,6 +175,7 @@ footer {
   letter-spacing: .5px;
 }
 
+/* TAMPILAN HP */
 @media (max-width: 600px) {
   header {
     padding: 22px 10px;
@@ -191,16 +199,11 @@ footer {
     border-radius: 15px;
   }
 
-  #hasil {
-    padding: 13px;
-  }
-
   button, select {
     font-size: 13px;
     padding: 13px 9px;
   }
 }
-
 </style>
 </head>
 
@@ -215,62 +218,55 @@ footer {
 
   <div class="kamera">
 
+    <!-- AREA KAMERA DAN HASIL FOTO -->
     <div class="preview" id="preview">
-  <video id="video" autoplay playsinline muted></video>
-  <img id="foto" alt="Hasil jepretan webcam">
-</div>
 
+      <video
+        id="video"
+        autoplay
+        playsinline
+        muted>
+      </video>
+
+      <img
+        id="foto"
+        alt="Hasil jepretan webcam">
+
+    </div>
+
+    <!-- TOMBOL AKTIFKAN KAMERA -->
     <div class="tombol">
       <button id="mulai" onclick="mulaiKamera()">
         AKTIFKAN KAMERA
       </button>
     </div>
 
+    <!-- PILIHAN RASIO DAN JEPRET -->
     <div class="tombol">
-  <select id="ukuran" onchange="ubahUkuran()">
-  <option value="16:19" selected>Ukuran 16:19</option>
-  <option value="1:1">Ukuran 1:1</option>
-  <option value="3:4">Ukuran 3:4</option>
-  <option value="4:3">Ukuran 4:3</option>
-  <option value="9:16">Ukuran 9:16</option>
-  <option value="16:9">Ukuran 16:9</option>
-</select>
 
-      <button id="jepret" onclick="jepretFoto()" disabled>
+      <select id="ukuran" onchange="ubahUkuran()">
+        <option value="16:19" selected>Ukuran 16:19</option>
+        <option value="1:1">Ukuran 1:1</option>
+        <option value="3:4">Ukuran 3:4</option>
+        <option value="4:3">Ukuran 4:3</option>
+        <option value="9:16">Ukuran 9:16</option>
+        <option value="16:9">Ukuran 16:9</option>
+      </select>
+
+      <button
+        id="jepret"
+        onclick="jepretFoto()"
+        disabled>
         📸 JEPRET FOTO
       </button>
+
     </div>
 
     <p id="status">Kamera belum aktif</p>
 
+    <div id="namaFoto"></div>
+
   </div>
-
-.preview {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 19;
-  overflow: hidden;
-  background: #111827;
-  border-radius: 14px;
-}
-
-#video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-#foto {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  background: #111827;
-  display: none;
-  border-radius: 14px;
-}
 
   <canvas id="canvas" hidden></canvas>
 
@@ -281,146 +277,315 @@ footer {
 </footer>
 
 <script>
+
+// ==================================
+// ELEMEN DAN VARIABEL
+// ==================================
+
 const video = document.getElementById("video");
 const canvas = document.getElementById("canvas");
 const ctx = canvas.getContext("2d");
 
+const gambar = document.getElementById("foto");
+const tombolJepret = document.getElementById("jepret");
+const tombolMulai = document.getElementById("mulai");
+
 let stream = null;
 let fotoTerakhir = null;
+let namaFileFoto = "";
+
+
+// ==================================
+// AKTIFKAN KAMERA
+// ==================================
 
 async function mulaiKamera() {
+
   try {
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+      throw new Error("Browser tidak mendukung akses kamera");
+    }
+
+    tombolMulai.disabled = true;
+
+    document.getElementById("status").textContent =
+      "Sedang mengaktifkan kamera...";
+
     if (stream) {
       stream.getTracks().forEach(track => track.stop());
     }
 
     stream = await navigator.mediaDevices.getUserMedia({
+
       video: {
         width: { ideal: 1920 },
         height: { ideal: 1080 },
         facingMode: "user"
       },
+
       audio: false
+
     });
 
     video.srcObject = stream;
 
     await video.play();
 
+    video.style.display = "block";
+    gambar.style.display = "none";
+
     ubahUkuran();
 
-    document.getElementById("jepret").disabled = false;
-    document.getElementById("mulai").textContent = "KAMERA AKTIF";
+    tombolJepret.disabled = false;
+    tombolJepret.textContent = "📸 JEPRET FOTO";
+
+    tombolMulai.textContent = "KAMERA AKTIF";
 
     document.getElementById("status").textContent =
       "Kamera aktif — siap mengambil foto";
 
+    document.getElementById("namaFoto").style.display =
+      "none";
+
   } catch (error) {
+
     document.getElementById("status").textContent =
-      "Kamera tidak dapat diakses. Periksa izin kamera browser.";
+      "Kamera gagal diaktifkan: " + error.message;
+
+    tombolMulai.textContent = "COBA AKTIFKAN KAMERA";
+
+  } finally {
+
+    tombolMulai.disabled = false;
+
   }
+
 }
 
+
+// ==================================
+// MENGUBAH UKURAN FOTO
+// ==================================
+
 function ubahUkuran() {
-  const ukuran = document.getElementById("ukuran").value;
-  const [lebar, tinggi] = ukuran.split(":").map(Number);
+
+  const ukuran =
+    document.getElementById("ukuran").value;
+
+  const [lebar, tinggi] =
+    ukuran.split(":").map(Number);
 
   document.getElementById("preview").style.aspectRatio =
     `${lebar} / ${tinggi}`;
+
 }
 
-  let namaFileFoto = "";
 
-function jepretFoto() {
-  if (!video.videoWidth || !video.videoHeight) {
+// ==================================
+// JEPRET FOTO
+// ==================================
+
+async function jepretFoto() {
+
+  // Jika foto sedang tampil, kembali ke kamera
+  if (gambar.style.display === "block") {
+
+    gambar.style.display = "none";
+    video.style.display = "block";
+
+    tombolJepret.textContent = "📸 JEPRET FOTO";
+
+    document.getElementById("status").textContent =
+      "Kamera siap — silakan ambil foto berikutnya";
+
     return;
   }
 
-  const ukuran = document.getElementById("ukuran").value;
-  const [rasioLebar, rasioTinggi] =
-    ukuran.split(":").map(Number);
+  if (!video.videoWidth || !video.videoHeight) {
 
-  const rasio = rasioLebar / rasioTinggi;
+    document.getElementById("status").textContent =
+      "Kamera belum siap";
 
-  const lebarAsli = video.videoWidth;
-  const tinggiAsli = video.videoHeight;
-
-  let lebarPotong = lebarAsli;
-  let tinggiPotong = tinggiAsli;
-
-  if (lebarAsli / tinggiAsli > rasio) {
-    lebarPotong = tinggiAsli * rasio;
-  } else {
-    tinggiPotong = lebarAsli / rasio;
+    return;
   }
 
-  const x = (lebarAsli - lebarPotong) / 2;
-  const y = (tinggiAsli - tinggiPotong) / 2;
+  tombolJepret.disabled = true;
 
-  canvas.width = Math.round(lebarPotong);
-  canvas.height = Math.round(tinggiPotong);
+  try {
 
-  ctx.drawImage(
-    video,
-    x, y,
-    lebarPotong, tinggiPotong,
-    0, 0,
-    canvas.width, canvas.height
-  );
+    // UKURAN FOTO
+    const ukuran =
+      document.getElementById("ukuran").value;
 
-  fotoTerakhir = canvas.toDataURL("image/jpeg", 0.95);
+    const [rasioLebar, rasioTinggi] =
+      ukuran.split(":").map(Number);
 
-  // NAMA FILE OTOMATIS BERDASARKAN DINAS
-  const sekarang = new Date();
-  const jam = sekarang.getHours();
+    const rasio = rasioLebar / rasioTinggi;
 
-  let namaDinas = "";
+    // RESOLUSI ASLI KAMERA
+    const lebarAsli = video.videoWidth;
+    const tinggiAsli = video.videoHeight;
 
-  if (jam >= 6 && jam < 14) {
-    namaDinas = "Dinas Pagi";
-  } else if (jam >= 14 && jam < 22) {
-    namaDinas = "Dinas Siang";
-  } else {
-    namaDinas = "Dinas Malam";
+    let lebarPotong = lebarAsli;
+    let tinggiPotong = tinggiAsli;
+
+    // POTONG SESUAI RASIO
+    if (lebarAsli / tinggiAsli > rasio) {
+
+      lebarPotong = tinggiAsli * rasio;
+
+    } else {
+
+      tinggiPotong = lebarAsli / rasio;
+
+    }
+
+    const x = (lebarAsli - lebarPotong) / 2;
+    const y = (tinggiAsli - tinggiPotong) / 2;
+
+    canvas.width = Math.round(lebarPotong);
+    canvas.height = Math.round(tinggiPotong);
+
+    // AMBIL FOTO
+    ctx.drawImage(
+      video,
+      x, y,
+      lebarPotong, tinggiPotong,
+      0, 0,
+      canvas.width, canvas.height
+    );
+
+    fotoTerakhir = canvas.toDataURL("image/jpeg", 0.95);
+
+
+    // ==================================
+    // NAMA FILE BERDASARKAN DINAS
+    // ==================================
+
+    const sekarang = new Date();
+    const jam = sekarang.getHours();
+
+    let namaDinas = "";
+
+    if (jam >= 6 && jam < 14) {
+
+      namaDinas = "Dinas Pagi";
+
+    } else if (jam >= 14 && jam < 22) {
+
+      namaDinas = "Dinas Siang";
+
+    } else {
+
+      namaDinas = "Dinas Malam";
+
+    }
+
+    const tanggal =
+
+      String(sekarang.getDate()).padStart(2, "0") + "-" +
+
+      String(sekarang.getMonth() + 1).padStart(2, "0") + "-" +
+
+      sekarang.getFullYear();
+
+    namaFileFoto =
+      namaDinas + " " + tanggal + ".jpg";
+
+
+    // ==================================
+    // TAMPILKAN HASIL FOTO
+    // ==================================
+
+    gambar.src = fotoTerakhir;
+
+    gambar.style.display = "block";
+    video.style.display = "none";
+
+    document.getElementById("namaFoto").textContent =
+      "✓ " + namaFileFoto;
+
+    document.getElementById("namaFoto").style.display =
+      "block";
+
+    tombolJepret.textContent = "↻ FOTO BERIKUTNYA";
+
+    document.getElementById("status").textContent =
+      "Foto berhasil diambil — " + ukuran;
+
+
+    // ==================================
+    // SIMPAN FOTO OTOMATIS
+    // ==================================
+
+    const blob = await new Promise(resolve => {
+
+      canvas.toBlob(resolve, "image/jpeg", 0.95);
+
+    });
+
+    if (!blob) {
+      throw new Error("Gagal membuat file foto");
+    }
+
+    const alamatFoto = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+
+    link.href = alamatFoto;
+    link.download = namaFileFoto;
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => {
+
+      URL.revokeObjectURL(alamatFoto);
+
+    }, 10000);
+
+    document.getElementById("status").textContent =
+      "Foto berhasil diambil dan proses penyimpanan dimulai";
+
+  } catch (error) {
+
+    document.getElementById("status").textContent =
+      "Terjadi kesalahan: " + error.message;
+
+  } finally {
+
+    tombolJepret.disabled = false;
+
   }
 
-  const tanggal =
-    String(sekarang.getDate()).padStart(2, "0") + "-" +
-    String(sekarang.getMonth() + 1).padStart(2, "0") + "-" +
-    sekarang.getFullYear();
-
-  namaFileFoto = namaDinas + " " + tanggal + ".jpg";
-
-  // TAMPILKAN FOTO MENGGANTIKAN KAMERA
-  const gambar = document.getElementById("foto");
-
-  gambar.src = fotoTerakhir;
-  gambar.style.display = "block";
-
-  // SIMPAN FOTO OTOMATIS
-  const link = document.createElement("a");
-
-  link.href = fotoTerakhir;
-  link.download = namaFileFoto;
-
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-
-  document.getElementById("status").textContent =
-    "Foto berhasil diambil dan disimpan: " + namaFileFoto;
 }
 
-function unduhFoto() {
-  if (!fotoTerakhir) return;
 
-  const link = document.createElement("a");
+// ==================================
+// MEMBERSIHKAN KAMERA SAAT HALAMAN DITUTUP
+// ==================================
 
-  link.href = fotoTerakhir;
-  link.download = namaFileFoto;
+window.addEventListener("pagehide", () => {
 
-  link.click();
-}
+  if (stream) {
+
+    stream.getTracks().forEach(track => track.stop());
+
+  }
+
+});
+
+
+// ==================================
+// PENGATURAN AWAL
+// ==================================
+
+ubahUkuran();
+
 </script>
 
 </body>
