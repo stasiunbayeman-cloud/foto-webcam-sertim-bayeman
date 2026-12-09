@@ -215,7 +215,10 @@ footer {
 
   <div class="kamera">
 
-    <video id="video" autoplay playsinline muted></video>
+    <div class="preview" id="preview">
+  <video id="video" autoplay playsinline muted></video>
+  <img id="foto" alt="Hasil jepretan webcam">
+</div>
 
     <div class="tombol">
       <button id="mulai" onclick="mulaiKamera()">
@@ -242,15 +245,32 @@ footer {
 
   </div>
 
-  <div id="hasil">
-    <h3>Hasil Foto</h3>
-    <img id="foto" alt="Hasil jepretan webcam">
-    <div class="tombol">
-      <button id="unduh" onclick="unduhFoto()">
-        UNDUH FOTO
-      </button>
-    </div>
-  </div>
+.preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 19;
+  overflow: hidden;
+  background: #111827;
+  border-radius: 14px;
+}
+
+#video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+#foto {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #111827;
+  display: none;
+  border-radius: 14px;
+}
 
   <canvas id="canvas" hidden></canvas>
 
@@ -305,10 +325,12 @@ function ubahUkuran() {
   const ukuran = document.getElementById("ukuran").value;
   const [lebar, tinggi] = ukuran.split(":").map(Number);
 
-  video.style.aspectRatio = `${lebar} / ${tinggi}`;
+  document.getElementById("preview").style.aspectRatio =
+    `${lebar} / ${tinggi}`;
 }
 
   let namaFileFoto = "";
+
 function jepretFoto() {
   if (!video.videoWidth || !video.videoHeight) {
     return;
@@ -347,33 +369,46 @@ function jepretFoto() {
   );
 
   fotoTerakhir = canvas.toDataURL("image/jpeg", 0.95);
-// NAMA FILE OTOMATIS BERDASARKAN DINAS
-const sekarang = new Date();
 
-const jam = sekarang.getHours();
+  // NAMA FILE OTOMATIS BERDASARKAN DINAS
+  const sekarang = new Date();
+  const jam = sekarang.getHours();
 
-let namaDinas = "";
+  let namaDinas = "";
 
-if (jam >= 6 && jam < 14) {
-  namaDinas = "Dinas Pagi";
-} else if (jam >= 14 && jam < 22) {
-  namaDinas = "Dinas Siang";
-} else {
-  namaDinas = "Dinas Malam";
-}
+  if (jam >= 6 && jam < 14) {
+    namaDinas = "Dinas Pagi";
+  } else if (jam >= 14 && jam < 22) {
+    namaDinas = "Dinas Siang";
+  } else {
+    namaDinas = "Dinas Malam";
+  }
 
-const tanggal =
-  String(sekarang.getDate()).padStart(2, "0") + "-" +
-  String(sekarang.getMonth() + 1).padStart(2, "0") + "-" +
-  sekarang.getFullYear();
+  const tanggal =
+    String(sekarang.getDate()).padStart(2, "0") + "-" +
+    String(sekarang.getMonth() + 1).padStart(2, "0") + "-" +
+    sekarang.getFullYear();
 
-namaFileFoto = namaDinas + " " + tanggal + ".jpg";
-  document.getElementById("foto").src = fotoTerakhir;
-  document.getElementById("hasil").style.display = "block";
-  document.getElementById("unduh").style.display = "block";
+  namaFileFoto = namaDinas + " " + tanggal + ".jpg";
+
+  // TAMPILKAN FOTO MENGGANTIKAN KAMERA
+  const gambar = document.getElementById("foto");
+
+  gambar.src = fotoTerakhir;
+  gambar.style.display = "block";
+
+  // SIMPAN FOTO OTOMATIS
+  const link = document.createElement("a");
+
+  link.href = fotoTerakhir;
+  link.download = namaFileFoto;
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
   document.getElementById("status").textContent =
-    "Foto berhasil diambil — " + ukuran;
+    "Foto berhasil diambil dan disimpan: " + namaFileFoto;
 }
 
 function unduhFoto() {
