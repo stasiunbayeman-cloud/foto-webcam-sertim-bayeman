@@ -1,0 +1,320 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Foto Webcam IMO Stasiun Bayeman</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+
+header {
+  background: #ffffff;
+  padding: 24px 12px;
+  text-align: center;
+  border-bottom: 4px solid #f97316;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+header h2 {
+  margin: 8px 0 0;
+  font-size: 19px;
+  color: #ea580c;
+}
+
+.container {
+  width: 100%;
+  max-width: 700px;
+  margin: 24px auto;
+  padding: 0 15px;
+}
+
+.kamera {
+  background: #111827;
+  padding: 12px;
+  border-radius: 14px;
+}
+
+#video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #263344;
+  border-radius: 8px;
+}
+
+.tombol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+button, select {
+  font-size: 15px;
+  padding: 12px;
+  border-radius: 8px;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+#mulai {
+  background: #2563eb;
+  color: white;
+  width: 100%;
+}
+
+#jepret {
+  flex: 1;
+  background: #ea580c;
+  color: white;
+}
+
+#ukuran {
+  flex: 1;
+  background: white;
+  color: #1e293b;
+  border: 1px solid #cbd5e1;
+}
+
+#unduh {
+  display: none;
+  width: 100%;
+  background: #16834a;
+  color: white;
+}
+
+#hasil {
+  display: none;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 12px;
+  background: white;
+  padding: 12px;
+}
+
+#foto {
+  display: block;
+  width: 100%;
+  border-radius: 8px;
+}
+
+#status {
+  text-align: center;
+  font-size: 14px;
+  color: #64748b;
+  margin: 12px 0;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  header h1 {
+    font-size: 20px;
+  }
+
+  header h2 {
+    font-size: 17px;
+  }
+
+  .container {
+    margin: 15px auto;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>FOTO WEBCAM</h1>
+  <h2>IMO STASIUN BAYEMAN</h2>
+</header>
+
+<main class="container">
+
+  <div class="kamera">
+
+    <video id="video" autoplay playsinline muted></video>
+
+    <div class="tombol">
+      <button id="mulai" onclick="mulaiKamera()">
+        AKTIFKAN KAMERA
+      </button>
+    </div>
+
+    <div class="tombol">
+      <select id="ukuran" onchange="ubahUkuran()">
+        <option value="1:1">Ukuran 1:1</option>
+        <option value="3:4">Ukuran 3:4</option>
+        <option value="4:3">Ukuran 4:3</option>
+        <option value="9:16">Ukuran 9:16</option>
+        <option value="16:9">Ukuran 16:9</option>
+      </select>
+
+      <button id="jepret" onclick="jepretFoto()" disabled>
+        📸 JEPRET FOTO
+      </button>
+    </div>
+
+    <p id="status">Kamera belum aktif</p>
+
+  </div>
+
+  <div id="hasil">
+    <h3>Hasil Foto</h3>
+    <img id="foto" alt="Hasil jepretan webcam">
+    <div class="tombol">
+      <button id="unduh" onclick="unduhFoto()">
+        UNDUH FOTO
+      </button>
+    </div>
+  </div>
+
+  <canvas id="canvas" hidden></canvas>
+
+</main>
+
+<footer>
+  FOTO WEBCAM IMO STASIUN BAYEMAN
+</footer>
+
+<script>
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let stream = null;
+let fotoTerakhir = null;
+
+async function mulaiKamera() {
+  try {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        width: { ideal: 1920 },
+        height: { ideal: 1080 },
+        facingMode: "user"
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+
+    await video.play();
+
+    ubahUkuran();
+
+    document.getElementById("jepret").disabled = false;
+    document.getElementById("mulai").textContent = "KAMERA AKTIF";
+
+    document.getElementById("status").textContent =
+      "Kamera aktif — siap mengambil foto";
+
+  } catch (error) {
+    document.getElementById("status").textContent =
+      "Kamera tidak dapat diakses. Periksa izin kamera browser.";
+  }
+}
+
+function ubahUkuran() {
+  const ukuran = document.getElementById("ukuran").value;
+  const [lebar, tinggi] = ukuran.split(":").map(Number);
+
+  video.style.aspectRatio = `${lebar} / ${tinggi}`;
+}
+
+function jepretFoto() {
+  if (!video.videoWidth || !video.videoHeight) {
+    return;
+  }
+
+  const ukuran = document.getElementById("ukuran").value;
+  const [rasioLebar, rasioTinggi] =
+    ukuran.split(":").map(Number);
+
+  const rasio = rasioLebar / rasioTinggi;
+
+  const lebarAsli = video.videoWidth;
+  const tinggiAsli = video.videoHeight;
+
+  let lebarPotong = lebarAsli;
+  let tinggiPotong = tinggiAsli;
+
+  if (lebarAsli / tinggiAsli > rasio) {
+    lebarPotong = tinggiAsli * rasio;
+  } else {
+    tinggiPotong = lebarAsli / rasio;
+  }
+
+  const x = (lebarAsli - lebarPotong) / 2;
+  const y = (tinggiAsli - tinggiPotong) / 2;
+
+  canvas.width = Math.round(lebarPotong);
+  canvas.height = Math.round(tinggiPotong);
+
+  ctx.drawImage(
+    video,
+    x, y,
+    lebarPotong, tinggiPotong,
+    0, 0,
+    canvas.width, canvas.height
+  );
+
+  fotoTerakhir = canvas.toDataURL("image/jpeg", 0.95);
+
+  document.getElementById("foto").src = fotoTerakhir;
+  document.getElementById("hasil").style.display = "block";
+  document.getElementById("unduh").style.display = "block";
+
+  document.getElementById("status").textContent =
+    "Foto berhasil diambil — " + ukuran;
+}
+
+function unduhFoto() {
+  if (!fotoTerakhir) return;
+
+  const link = document.createElement("a");
+  const waktu = new Date();
+
+  const tanggal = waktu.toISOString()
+    .replace(/[:.]/g, "-");
+
+  link.href = fotoTerakhir;
+  link.download = "FOTO-BAYEMAN-" + tanggal + ".jpg";
+
+  link.click();
+}
+</script>
+
+</body>
+</html>
