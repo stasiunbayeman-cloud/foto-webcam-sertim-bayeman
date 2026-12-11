@@ -204,6 +204,41 @@ footer {
     padding: 13px 9px;
   }
 }
+  /* INDIKATOR KAMERA AKTIF */
+#indikatorKamera {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: none;
+  align-items: center;
+  gap: 7px;
+  background: #000000a8;
+  color: white;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .5px;
+  z-index: 5;
+}
+
+.lampuMerah {
+  width: 9px;
+  height: 9px;
+  background: #ef4444;
+  border-radius: 50%;
+  animation: kedipMerah .8s infinite;
+  box-shadow: 0 0 8px #ef4444;
+}
+
+@keyframes kedipMerah {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .15;
+  }
+}
 </style>
 </head>
 
@@ -231,21 +266,24 @@ footer {
       <img
         id="foto"
         alt="Hasil jepretan webcam">
-
+<div id="indikatorKamera">
+  <span class="lampuMerah"></span>
+  KAMERA AKTIF
+</div>
     </div>
 
     <!-- TOMBOL AKTIFKAN KAMERA -->
     <div class="tombol">
-      <button id="mulai" onclick="mulaiKamera()">
-        AKTIFKAN KAMERA
-      </button>
+     <button id="mulai" onclick="mulaiKamera()">
+  📷 AKTIFKAN KAMERA
+</button>
     </div>
 
     <!-- PILIHAN RASIO DAN JEPRET -->
     <div class="tombol">
 
 <select id="ukuran" onchange="ubahUkuran()">
-  <option value="16:9" selected>Ukuran 16:9</option>
+  <option value="16:9">Ukuran 16:9</option>
   <option value="1:1">Ukuran 1:1</option>
   <option value="3:4">Ukuran 3:4</option>
   <option value="4:3">Ukuran 4:3</option>
@@ -313,7 +351,8 @@ async function mulaiKamera() {
     tombolJepret.disabled = true;
     tombolJepret.textContent = "📸 JEPRET FOTO";
 
-    tombolMulai.textContent = "AKTIFKAN KAMERA";
+   tombolMulai.textContent = "📷 AKTIFKAN KAMERA";
+    document.getElementById("indikatorKamera").style.display = "none";
 
     document.getElementById("status").textContent =
       "Kamera telah dimatikan";
@@ -360,7 +399,8 @@ async function mulaiKamera() {
     tombolJepret.disabled = false;
     tombolJepret.textContent = "📸 JEPRET FOTO";
 
-    tombolMulai.textContent = "MATIKAN KAMERA";
+   tombolMulai.textContent = "⏹ MATIKAN KAMERA";
+    document.getElementById("indikatorKamera").style.display = "flex";
 
     document.getElementById("status").textContent =
       "Kamera aktif — siap mengambil foto";
@@ -374,7 +414,8 @@ async function mulaiKamera() {
       stream = null;
     }
 
-    tombolMulai.textContent = "AKTIFKAN KAMERA";
+    tombolMulai.textContent = "📷 AKTIFKAN KAMERA";
+    document.getElementById("indikatorKamera").style.display = "none";
 
     document.getElementById("status").textContent =
       "Kamera gagal diaktifkan: " + error.message;
@@ -605,15 +646,18 @@ window.addEventListener("pagehide", () => {
 
 // PENGATURAN AWAL
 
-const ukuranTerakhir = localStorage.getItem("ukuranTerakhir");
-
 const pilihanUkuran = document.getElementById("ukuran");
 
-if (ukuranTerakhir &&
-    [...pilihanUkuran.options].some(o => o.value === ukuranTerakhir)) {
+// AMBIL UKURAN TERAKHIR ATAU DEFAULT 4:3
+const ukuranTerakhir = localStorage.getItem("ukuranTerakhir");
 
+if (
+  ukuranTerakhir &&
+  [...pilihanUkuran.options].some(o => o.value === ukuranTerakhir)
+) {
   pilihanUkuran.value = ukuranTerakhir;
-
+} else {
+  pilihanUkuran.value = "4:3";
 }
 
 ubahUkuran();
