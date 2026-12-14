@@ -329,7 +329,59 @@ const tombolMulai = document.getElementById("mulai");
 let stream = null;
 let fotoTerakhir = null;
 let namaFileFoto = "";
+  let timerKameraOtomatis = null;
+  // ==================================
+// TIMER MATI OTOMATIS 15 MENIT
+// ==================================
 
+function mulaiTimerKamera() {
+
+  clearTimeout(timerKameraOtomatis);
+
+  if (!stream) return;
+
+  timerKameraOtomatis = setTimeout(() => {
+
+    if (!stream) return;
+
+    stream.getTracks().forEach(track => track.stop());
+
+    stream = null;
+    video.srcObject = null;
+
+    video.style.display = "block";
+    gambar.style.display = "none";
+
+    tombolJepret.disabled = true;
+    tombolJepret.textContent = "📸 JEPRET FOTO";
+
+    tombolMulai.textContent = "📷 AKTIFKAN KAMERA";
+
+    document.getElementById("indikatorKamera").style.display = "none";
+
+    document.getElementById("status").textContent =
+      "Kamera otomatis mati karena tidak digunakan selama 15 menit";
+
+    document.getElementById("namaFoto").style.display = "none";
+
+    timerKameraOtomatis = null;
+
+  }, 15 * 60 * 1000);
+
+}
+// RESET TIMER SAAT ADA AKTIVITAS PENGGUNA
+
+document.querySelector(".kamera").addEventListener("pointerdown", () => {
+  if (stream) {
+    mulaiTimerKamera();
+  }
+});
+
+document.querySelector(".kamera").addEventListener("keydown", () => {
+  if (stream) {
+    mulaiTimerKamera();
+  }
+});
 
 // ==================================
 // AKTIFKAN KAMERA
@@ -339,6 +391,8 @@ async function mulaiKamera() {
 
   // JIKA KAMERA SEDANG AKTIF, MATIKAN
   if (stream) {
+    clearTimeout(timerKameraOtomatis);
+timerKameraOtomatis = null;
 
     stream.getTracks().forEach(track => track.stop());
 
@@ -404,6 +458,7 @@ async function mulaiKamera() {
 
     document.getElementById("status").textContent =
       "Kamera aktif — siap mengambil foto";
+    mulaiTimerKamera();
 
     document.getElementById("namaFoto").style.display = "none";
 
@@ -442,17 +497,23 @@ function ubahUkuran() {
   document.getElementById("preview").style.aspectRatio =
     `${lebar} / ${tinggi}`;
 
-  // SIMPAN UKURAN TERAKHIR
-  localStorage.setItem("ukuranTerakhir", ukuran);
+// SIMPAN UKURAN TERAKHIR
+localStorage.setItem("ukuranTerakhir", ukuran);
 
+// RESET TIMER JIKA KAMERA AKTIF
+if (stream) {
+  mulaiTimerKamera();
 }
 
+}
 
 // ==================================
 // JEPRET FOTO
 // ==================================
 
 async function jepretFoto() {
+    // RESET TIMER SAAT MULAI MENGAMBIL FOTO
+  mulaiTimerKamera();
 
   // Jika foto sedang tampil, kembali ke kamera
   if (gambar.style.display === "block") {
@@ -620,9 +681,14 @@ async function jepretFoto() {
     document.getElementById("status").textContent =
       "Terjadi kesalahan: " + error.message;
 
-  } finally {
+} finally {
 
     tombolJepret.disabled = false;
+
+    // RESET TIMER SETELAH PROSES FOTO
+    if (stream) {
+      mulaiTimerKamera();
+    }
 
   }
 
@@ -634,6 +700,9 @@ async function jepretFoto() {
 // ==================================
 
 window.addEventListener("pagehide", () => {
+
+  clearTimeout(timerKameraOtomatis);
+  timerKameraOtomatis = null;
 
   if (stream) {
 
